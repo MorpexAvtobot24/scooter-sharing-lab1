@@ -51,6 +51,7 @@ spring:
   docker:
     compose:
       enabled: true
+      file: ../compose.yaml
       lifecycle-management: start-and-stop
 
 management:
