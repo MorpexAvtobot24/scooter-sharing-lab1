@@ -1,5 +1,7 @@
 package com.course.app.error;
 
+import com.course.app.integration.exception.RemoteResourceNotFoundException;
+import com.course.app.integration.exception.RemoteServiceUnavailableException;
 import com.course.app.scooter.ScooterNotFoundException;
 import com.course.app.scooter.ScooterConflictException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -54,6 +56,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleNotFound(ScooterNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiError.of(404, ex.getMessage()));
+    }
+
+    @ExceptionHandler(RemoteResourceNotFoundException.class)
+    public ResponseEntity<ApiError> handleRemoteNotFound(RemoteResourceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiError.of(404, ex.getMessage()));
+    }
+
+    @ExceptionHandler(RemoteServiceUnavailableException.class)
+    public ResponseEntity<ApiError> handleRemoteUnavailable(RemoteServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiError.of(503, ex.getMessage()));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

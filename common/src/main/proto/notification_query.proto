@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package course.notification.v1;
+
+option java_multiple_files = true;
+option java_package = "com.course.common.grpc";
+option java_outer_classname = "NotificationQueryProto";
+
+service NotificationQueryService {
+  rpc GetScooterAlertSummary (ScooterAlertSummaryRequest) returns (ScooterAlertSummaryResponse);
+  rpc GetRiderNotificationStatus (RiderNotificationStatusRequest) returns (RiderNotificationStatusResponse);
+  rpc GetEventDeliveryReceipt (EventDeliveryReceiptRequest) returns (EventDeliveryReceiptResponse);
+}
+
+message ScooterAlertSummaryRequest {
+  string scooter_id = 1;
+}
+
+message ScooterAlertSummaryResponse {
+  string scooter_id = 1;
+  int64 alert_count = 2;
+  string status = 3;
+}
+
+message RiderNotificationStatusRequest {
+  string rider_id = 1;
+}
+
+message RiderNotificationStatusResponse {
+  string rider_id = 1;
+  bool notifications_active = 2;
+  int32 warning_limit = 3;
+}
+
+message EventDeliveryReceiptRequest {
+  string event_id = 1;
+}
+
+message EventDeliveryReceiptResponse {
+  string event_id = 1;
+  string delivery_status = 2;
+  string delivered_at = 3;
+  string message = 4;
+}

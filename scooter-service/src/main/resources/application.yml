@@ -60,6 +60,18 @@ spring:
       file: ../compose.yaml
       lifecycle-management: start-and-stop
 
+clients:
+  notification:
+    transport: ${NOTIFICATION_TRANSPORT:http}
+    http:
+      base-url: ${NOTIFICATION_HTTP_URL:http://localhost:8082}
+      connect-timeout-ms: 1500
+      read-timeout-ms: 2000
+    grpc:
+      host: ${NOTIFICATION_GRPC_HOST:localhost}
+      port: ${NOTIFICATION_GRPC_PORT:9090}
+      deadline-ms: 2000
+
 management:
   endpoints:
     web:
