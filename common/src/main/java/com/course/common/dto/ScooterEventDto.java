@@ -1,13 +1,15 @@
 package com.course.common.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.UUID;
 
 public record ScooterEventDto(
-        UUID scooterId,
+        @NotNull UUID eventId,
+        @NotNull UUID scooterId,
         @NotBlank String eventType,
         @NotBlank String message,
-        Instant occurredAt
+        @NotNull Instant occurredAt
 ) {
 }

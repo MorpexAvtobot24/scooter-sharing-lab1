@@ -10,8 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.context.annotation.Import;
 
 @WebMvcTest(NotificationController.class)
+@Import(NotificationEventStore.class)
 class NotificationControllerTest {
 
     @Autowired
@@ -21,9 +23,11 @@ class NotificationControllerTest {
     void acceptsAndListsScooterEvents() throws Exception {
         String payload = """
                 {
+                  "eventId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
                   "scooterId": "11111111-1111-1111-1111-111111111111",
                   "eventType": "LOW_BATTERY",
-                  "message": "Scooter moved to maintenance"
+                  "message": "Scooter moved to maintenance",
+                  "occurredAt": "2026-01-01T10:00:00Z"
                 }
                 """;
 

@@ -1,5 +1,6 @@
 package com.course.app.scooter;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,16 @@ public class ScooterMaintenanceService {
             List.of(ScooterStatus.AVAILABLE, ScooterStatus.IN_USE);
 
     private final ScooterRepository repository;
+    private final ScooterEventFactory eventFactory;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ScooterMaintenanceService(ScooterRepository repository) {
+    public ScooterMaintenanceService(
+            ScooterRepository repository,
+            ScooterEventFactory eventFactory,
+            ApplicationEventPublisher eventPublisher) {
         this.repository = repository;
+        this.eventFactory = eventFactory;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -34,11 +42,13 @@ public class ScooterMaintenanceService {
         }
 
         List<Scooter> scooters = repository.findByStatusInAndBatteryLevelLessThan(ACTIVE_STATUSES, threshold);
-        scooters.stream()
+        List<Scooter> changedScooters = scooters.stream()
                 .filter(scooter -> scooter.getStatus() != ScooterStatus.MAINTENANCE)
-                .forEach(scooter -> scooter.setStatus(ScooterStatus.MAINTENANCE));
-        if (!scooters.isEmpty()) {
-            repository.saveAll(scooters);
+                .peek(scooter -> scooter.setStatus(ScooterStatus.MAINTENANCE))
+                .toList();
+        if (!changedScooters.isEmpty()) {
+            repository.saveAll(changedScooters);
+            changedScooters.forEach(this::publishLowBatteryMaintenanceEvent);
         }
     }
 
@@ -61,7 +71,15 @@ public class ScooterMaintenanceService {
                 .toList();
         if (!changedScooters.isEmpty()) {
             repository.saveAll(changedScooters);
+            changedScooters.forEach(this::publishLowBatteryMaintenanceEvent);
         }
+    }
+
+    private void publishLowBatteryMaintenanceEvent(Scooter scooter) {
+        eventPublisher.publishEvent(eventFactory.create(
+                scooter.getId(),
+                "LOW_BATTERY_MAINTENANCE",
+                "Scooter " + scooter.getSerialNumber() + " moved to maintenance due to low battery"));
     }
 
     public static String normalizeScope(String scope) {

@@ -1,6 +1,7 @@
 package com.course.app.scooter;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -18,13 +19,22 @@ public class ScooterService {
     private final ScooterRepository repository;
     private final ScooterMapper mapper;
     private final ScooterAsyncTasks asyncTasks;
+    private final ApplicationEventPublisher eventPublisher;
+    private final ScooterEventFactory eventFactory;
     private Duration diagnosticsTimeout = Duration.ofSeconds(2);
 
     @Autowired
-    public ScooterService(ScooterRepository repository, ScooterMapper mapper, ScooterAsyncTasks asyncTasks) {
+    public ScooterService(
+            ScooterRepository repository,
+            ScooterMapper mapper,
+            ScooterAsyncTasks asyncTasks,
+            ApplicationEventPublisher eventPublisher,
+            ScooterEventFactory eventFactory) {
         this.repository = repository;
         this.mapper = mapper;
         this.asyncTasks = asyncTasks;
+        this.eventPublisher = eventPublisher;
+        this.eventFactory = eventFactory;
     }
 
     @Transactional(readOnly = true)
@@ -65,6 +75,8 @@ public class ScooterService {
         }
         ScooterDto created = mapper.toDto(repository.save(mapper.toEntity(scooterDto)));
         asyncTasks.sendScooterAuditNotificationAsync(created.id());
+        eventPublisher.publishEvent(eventFactory.create(
+                created.id(), "SCOOTER_CREATED", "Scooter " + created.serialNumber() + " created"));
         return created;
     }
 
@@ -75,9 +87,17 @@ public class ScooterService {
         if (repository.existsBySerialNumberAndIdNot(scooterDto.serialNumber(), id)) {
             throw new ScooterConflictException(scooterDto.serialNumber());
         }
+        ScooterStatus previousStatus = scooter.getStatus();
         mapper.updateEntity(scooterDto, scooter);
         ScooterDto updated = mapper.toDto(repository.save(scooter));
         asyncTasks.sendScooterAuditNotificationAsync(updated.id());
+        if (previousStatus != updated.status()) {
+            eventPublisher.publishEvent(eventFactory.create(
+                    updated.id(),
+                    "SCOOTER_STATUS_CHANGED",
+                    "Scooter " + updated.serialNumber() + " status changed from "
+                            + previousStatus + " to " + updated.status()));
+        }
         return updated;
     }
 

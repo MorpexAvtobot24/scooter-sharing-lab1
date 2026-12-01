@@ -11,6 +11,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -43,6 +44,12 @@ class ScooterServiceTest {
 
     @Mock
     private ScooterAsyncTasks asyncTasks;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
+    @Mock
+    private ScooterEventFactory eventFactory;
 
     @InjectMocks
     private ScooterService service;

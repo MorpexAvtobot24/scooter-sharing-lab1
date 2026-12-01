@@ -2,6 +2,7 @@ package com.course.app.scooter;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.context.ApplicationEventPublisher;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
@@ -26,6 +27,12 @@ class ScooterMaintenanceServiceTest {
     @Mock
     private ScooterRepository repository;
 
+    @Mock
+    private ScooterEventFactory eventFactory;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     @Test
     void lowBatteryMaintenanceIsIdempotentAcrossConsecutiveRuns() {
         Scooter lowBattery = scooter(12, ScooterStatus.AVAILABLE);
@@ -36,7 +43,7 @@ class ScooterMaintenanceServiceTest {
                         .filter(scooter -> invocation.<List<ScooterStatus>>getArgument(0).contains(scooter.getStatus()))
                         .filter(scooter -> scooter.getBatteryLevel() < invocation.<Integer>getArgument(1))
                         .toList());
-        ScooterMaintenanceService service = new ScooterMaintenanceService(repository);
+        ScooterMaintenanceService service = new ScooterMaintenanceService(repository, eventFactory, eventPublisher);
 
         service.sendLowBatteryScootersToMaintenance(20);
         assertEquals(ScooterStatus.MAINTENANCE, lowBattery.getStatus());
@@ -54,7 +61,7 @@ class ScooterMaintenanceServiceTest {
         Scooter healthy = scooter(80, ScooterStatus.AVAILABLE);
         when(repository.findAll(any(Pageable.class))).thenAnswer(invocation ->
                 new PageImpl<>(List.of(lowBattery, healthy), invocation.getArgument(0), 2));
-        ScooterMaintenanceService service = new ScooterMaintenanceService(repository);
+        ScooterMaintenanceService service = new ScooterMaintenanceService(repository, eventFactory, eventPublisher);
 
         service.auditAndNormalizeFleetStatus("all", 25);
         service.auditAndNormalizeFleetStatus("ALL", 25);
@@ -67,7 +74,7 @@ class ScooterMaintenanceServiceTest {
 
     @Test
     void rejectsUnsupportedScopeAndInvalidBatchLimit() {
-        ScooterMaintenanceService service = new ScooterMaintenanceService(repository);
+        ScooterMaintenanceService service = new ScooterMaintenanceService(repository, eventFactory, eventPublisher);
 
         assertThrows(IllegalArgumentException.class, () -> service.auditAndNormalizeFleetStatus("unknown", 10));
         assertThrows(IllegalArgumentException.class, () -> service.auditAndNormalizeFleetStatus("ALL", 0));
