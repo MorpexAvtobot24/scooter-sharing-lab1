@@ -6,6 +6,8 @@ import com.course.app.integration.exception.CircuitBreakerOpenException;
 import com.course.app.scooter.ScooterNotFoundException;
 import com.course.app.scooter.ScooterConflictException;
 import com.course.app.batch.DuplicateImportException;
+import com.course.app.reporting.PdfGenerationException;
+import com.course.app.reporting.ReportLimitExceededException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -94,6 +96,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleDuplicateImport(DuplicateImportException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiError.of(409, ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReportLimitExceededException.class)
+    public ResponseEntity<ApiError> handleReportLimitExceeded(ReportLimitExceededException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiError.of(422, ex.getMessage()));
+    }
+
+    @ExceptionHandler(PdfGenerationException.class)
+    public ResponseEntity<ApiError> handlePdfGenerationFailure(PdfGenerationException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiError.of(500, "Не вдалося сформувати PDF-документ"));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

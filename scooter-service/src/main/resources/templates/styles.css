@@ -1,0 +1,63 @@
+@font-face {
+    font-family: "Arial";
+    src: url("fonts/DejaVuSans.ttf");
+    font-weight: normal;
+    font-style: normal;
+    -fs-font-subset: complete-font;
+}
+
+@page {
+    size: A4;
+    margin: 18mm 15mm 20mm;
+
+    @bottom-center {
+        content: "Сторінка " counter(page) " з " counter(pages);
+        font-family: "Arial";
+        font-size: 9pt;
+        color: #555;
+    }
+}
+
+body {
+    font-family: "Arial", sans-serif;
+    color: #20252b;
+    font-size: 10pt;
+}
+
+h1, h2 {
+    color: #123b5d;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+th, td {
+    border: 1px solid #aeb8c2;
+    padding: 7px;
+    text-align: left;
+}
+
+th {
+    background: #eaf1f6;
+}
+
+thead {
+    display: table-header-group;
+}
+
+.totals {
+    margin-top: 18px;
+    margin-left: auto;
+    width: 60%;
+}
+
+.totals td:first-child {
+    font-weight: bold;
+}
+
+.muted {
+    color: #59636e;
+}

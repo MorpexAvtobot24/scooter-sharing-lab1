@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/003-create-resilience-tables.yaml
   - include:
       file: db/changelog/004-auditing-batch-import.sql
+  - include:
+      file: db/changelog/005-generated-pdf-documents.yaml

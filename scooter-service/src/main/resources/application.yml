@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: app
+  freemarker:
+    template-loader-path: classpath:/templates/
+    default-encoding: UTF-8
 
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
@@ -111,6 +114,9 @@ scooter:
     fixed-delay: 30000
 
 app:
+  reporting:
+    admin-pdf-max-records: 50
+    font-path: fonts/DejaVuSans.ttf
   batch:
     scooter-import:
       chunk-size: 5
