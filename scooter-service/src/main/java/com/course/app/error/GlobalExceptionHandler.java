@@ -5,6 +5,7 @@ import com.course.app.integration.exception.RemoteServiceUnavailableException;
 import com.course.app.integration.exception.CircuitBreakerOpenException;
 import com.course.app.scooter.ScooterNotFoundException;
 import com.course.app.scooter.ScooterConflictException;
+import com.course.app.batch.DuplicateImportException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -85,6 +86,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ScooterConflictException.class)
     public ResponseEntity<ApiError> handleScooterConflict(ScooterConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiError.of(409, ex.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateImportException.class)
+    public ResponseEntity<ApiError> handleDuplicateImport(DuplicateImportException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiError.of(409, ex.getMessage()));
     }

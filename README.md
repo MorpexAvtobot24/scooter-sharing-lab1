@@ -66,6 +66,17 @@ DTO має поля `id`, `serialNumber`, `model`, `batteryLevel` (0–100),
 `MAINTENANCE`). Створення повертає `201 Created`, видалення — `204 No Content`.
 Доступ до CRUD мають ролі `USER` та `ADMIN`.
 
+Spring Data Auditing записує автора й час створення/оновлення, а Hibernate
+Envers зберігає історію бізнес-змін. Роль `ADMIN` може отримати її через
+`GET /api/scooters/{id}/history`. CSV-імпорт самокатів доступний адміністраторам:
+`POST /api/imports/scooters` приймає multipart-поле `file` і необов'язковий
+параметр `force`; результат асинхронного завдання перевіряється через
+`GET /api/imports/scooters/{executionId}`. CSV має заголовок
+`serial_number,model,battery_level,price_per_minute,status`; останні два поля
+після рівня заряду можна залишити порожніми, тоді використовуються `0.25` та
+`AVAILABLE`. Успішно імпортований вміст блокується за SHA-256, якщо не задано
+`force=true`.
+
 Для перевірки використовуйте `requests.http` (наприклад, вбудований HTTP Client
 IntelliJ IDEA). Файл отримує токени обох користувачів, виконує CRUD, перевіряє
 `401` без токена, `403` для USER на ADMIN-маршруті та `403` для USER на методі

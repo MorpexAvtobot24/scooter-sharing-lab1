@@ -25,6 +25,12 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  batch:
+    jdbc:
+      initialize-schema: never
+    job:
+      enabled: false
+
   quartz:
     job-store-type: jdbc
     jdbc:
@@ -103,3 +109,9 @@ resilience4j:
 scooter:
   fleet-health-check:
     fixed-delay: 30000
+
+app:
+  batch:
+    scooter-import:
+      chunk-size: 5
+      skip-limit: 10

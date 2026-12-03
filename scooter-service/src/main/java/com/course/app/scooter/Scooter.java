@@ -1,5 +1,6 @@
 package com.course.app.scooter;
 
+import com.course.app.audit.AuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,14 +10,18 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
+@Audited
 @Table(name = "scooters", uniqueConstraints = {
         @UniqueConstraint(name = "uk_scooters_serial_number", columnNames = "serial_number")
 })
-public class Scooter {
+public class Scooter extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,7 +43,14 @@ public class Scooter {
     @Column(nullable = false, length = 32)
     private ScooterStatus status;
 
-    protected Scooter() {
+    /**
+     * High-frequency telemetry is operational data, not a business state change.
+     */
+    @NotAudited
+    @Column(name = "last_ping_at")
+    private Instant lastPingAt;
+
+    public Scooter() {
     }
 
     public Long getId() {
