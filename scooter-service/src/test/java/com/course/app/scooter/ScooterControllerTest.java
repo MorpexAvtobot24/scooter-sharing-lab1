@@ -1,6 +1,7 @@
 package com.course.app.scooter;
 
 import com.course.app.web.WebMvcConfiguration;
+import com.course.app.idempotency.IdempotencyService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -12,11 +13,15 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.Supplier;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -33,6 +38,9 @@ class ScooterControllerTest {
 
     @MockitoBean
     private ScooterService service;
+
+    @MockitoBean
+    private IdempotencyService idempotencyService;
 
     @MockitoBean
     private ClientRegistrationRepository clientRegistrationRepository;
@@ -59,6 +67,39 @@ class ScooterControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "http://localhost/api/scooters/17"))
                 .andExpect(jsonPath("$.id").value(17));
+    }
+
+    @Test
+    @WithMockUser(username = "alice", roles = "ADMIN")
+    void create_withIdempotencyKeyUsesAuthenticatedUsername() throws Exception {
+        ScooterDto dto = new ScooterDto(17L, "SC-17", "Model X", 90, new BigDecimal("0.25"),
+                ScooterStatus.AVAILABLE);
+        when(service.create(org.mockito.ArgumentMatchers.any(ScooterDto.class))).thenReturn(dto);
+        when(idempotencyService.execute(eq("alice"), eq("request-1"),
+                org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(invocation -> {
+                    Supplier<ResponseEntity<ScooterDto>> action = invocation.getArgument(2);
+                    return action.get();
+                });
+
+        mockMvc.perform(post("/api/scooters")
+                        .with(csrf())
+                        .header("Idempotency-Key", "request-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "serialNumber": "SC-17",
+                                  "model": "Model X",
+                                  "batteryLevel": 90,
+                                  "pricePerMinute": 0.25,
+                                  "status": "AVAILABLE"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(17));
+
+        verify(idempotencyService).execute(eq("alice"), eq("request-1"),
+                org.mockito.ArgumentMatchers.any());
     }
 
     @Test

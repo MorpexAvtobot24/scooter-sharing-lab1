@@ -5,14 +5,10 @@ import com.course.app.integration.adapter.HttpNotificationAdapter;
 import com.course.app.integration.adapter.NotificationHttpClient;
 import com.course.app.integration.adapter.NotificationQueryAdapter;
 import com.course.app.integration.port.EventDeliveryLookupPort;
-import com.course.app.integration.port.RiderNotificationPreferencePort;
-import com.course.app.integration.port.ScooterAlertSummaryPort;
 import io.grpc.ManagedChannelBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
@@ -38,27 +34,6 @@ public class NotificationClientConfiguration {
             default -> throw new IllegalStateException(
                     "Unsupported notification transport: " + properties.getTransport());
         };
-    }
-
-    @Bean(destroyMethod = "")
-    @Primary
-    ScooterAlertSummaryPort scooterAlertSummaryPort(
-            @Qualifier("notificationQueryAdapter") NotificationQueryAdapter adapter) {
-        return adapter;
-    }
-
-    @Bean(destroyMethod = "")
-    @Primary
-    RiderNotificationPreferencePort riderNotificationPreferencePort(
-            @Qualifier("notificationQueryAdapter") NotificationQueryAdapter adapter) {
-        return adapter;
-    }
-
-    @Bean(destroyMethod = "")
-    @Primary
-    EventDeliveryLookupPort eventDeliveryLookupPort(
-            @Qualifier("notificationQueryAdapter") NotificationQueryAdapter adapter) {
-        return adapter;
     }
 
     private static NotificationHttpClient notificationHttpClient(NotificationClientProperties properties) {

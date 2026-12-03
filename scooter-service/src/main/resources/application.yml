@@ -77,3 +77,29 @@ management:
     web:
       exposure:
         include: health
+
+resilience4j:
+  retry:
+    instances:
+      notificationClient:
+        max-attempts: 3
+        wait-duration: 300ms
+        retry-exceptions:
+          - com.course.app.integration.exception.RemoteServiceUnavailableException
+        ignore-exceptions:
+          - com.course.app.integration.exception.RemoteResourceNotFoundException
+  circuitbreaker:
+    instances:
+      notificationClient:
+        sliding-window-size: 5
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          - com.course.app.integration.exception.RemoteResourceNotFoundException
+
+scooter:
+  fleet-health-check:
+    fixed-delay: 30000

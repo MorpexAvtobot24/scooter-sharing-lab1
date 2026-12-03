@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/001-create-scooters.yaml
   - include:
       file: db/changelog/002-create-quartz-tables.yaml
+  - include:
+      file: db/changelog/003-create-resilience-tables.yaml

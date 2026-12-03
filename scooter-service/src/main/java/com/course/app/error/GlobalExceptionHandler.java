@@ -2,6 +2,7 @@ package com.course.app.error;
 
 import com.course.app.integration.exception.RemoteResourceNotFoundException;
 import com.course.app.integration.exception.RemoteServiceUnavailableException;
+import com.course.app.integration.exception.CircuitBreakerOpenException;
 import com.course.app.scooter.ScooterNotFoundException;
 import com.course.app.scooter.ScooterConflictException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -66,6 +67,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RemoteServiceUnavailableException.class)
     public ResponseEntity<ApiError> handleRemoteUnavailable(RemoteServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiError.of(503, ex.getMessage()));
+    }
+
+    @ExceptionHandler(CircuitBreakerOpenException.class)
+    public ResponseEntity<ApiError> handleCircuitBreakerOpen(CircuitBreakerOpenException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ApiError.of(503, ex.getMessage()));
     }
